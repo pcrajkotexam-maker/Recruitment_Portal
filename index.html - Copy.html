@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patel Computer · Student Job Portal</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <!-- Google Fonts (Inter) -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ---------- GLOBAL VARIABLES & THEME ---------- */
+    :root {
+      --primary: #FF7A00;
+      --primary-dark: #E06A00;
+      --dark-bg: #121212;
+      --dark-card: #1E1E1E;
+      --light-bg: #FFFFFF;
+      --light-card: #F5F5F5;
+      --text-dark: #1E1E1E;
+      --text-light: #EDEDED;
+      --muted: #8A8A8A;
+      --border-light: rgba(0, 0, 0, 0.08);
+      --border-dark: rgba(255, 255, 255, 0.1);
+      --shadow-sm: 0 6px 14px rgba(0, 0, 0, 0.05);
+      --transition: all 0.25s ease;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--light-bg);
+      color: var(--text-dark);
+      transition: background-color 0.3s, color 0.3s;
+      overflow-x: hidden;
+      padding-top: 80px; /* offset for fixed navbar */
+    }
+
+    body.dark-mode {
+      background-color: var(--dark-bg);
+      color: var(--text-light);
+    }
+
+    /* ---------- SCROLLBAR ---------- */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--light-bg); }
+    body.dark-mode ::-webkit-scrollbar-track { background: var(--dark-bg); }
+    ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+
+    /* ---------- NAVBAR (Glassmorphism + Auto transparency) ---------- */
+    .navbar-custom {
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+      padding: 0.8rem 0;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+    }
+
+    body.dark-mode .navbar-custom {
+      background: rgba(18, 18, 18, 0.8);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* Scrolled state: more solid background */
+    .navbar-custom.scrolled {
+      background: rgba(255, 255, 255, 0.98);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    body.dark-mode .navbar-custom.scrolled {
+      background: rgba(18, 18, 18, 0.98);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .navbar-brand img {
+      height: 38px;
+      width: auto;
+      margin-right: 8px;
+    }
+
+    .navbar-brand span {
+      font-weight: 700;
+      font-size: 1.3rem;
+      color: var(--text-dark);
+      letter-spacing: -0.02em;
+    }
+
+    body.dark-mode .navbar-brand span { color: #fff; }
+
+    .nav-link {
+      font-weight: 500;
+      color: var(--text-dark) !important;
+      padding: 0.5rem 1rem !important;
+      border-radius: 8px;
+      transition: var(--transition);
+    }
+
+    body.dark-mode .nav-link { color: var(--text-light) !important; }
+
+    .nav-link:hover, .nav-link.active {
+      color: var(--primary) !important;
+      background: rgba(255, 122, 0, 0.08);
+    }
+
+    .btn-orange {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 0.55rem 1.4rem;
+      border-radius: 30px;
+      font-weight: 600;
+      transition: var(--transition);
+      box-shadow: 0 4px 14px rgba(255, 122, 0, 0.25);
+    }
+
+    .btn-orange:hover {
+      background: var(--primary-dark);
+      color: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(255, 122, 0, 0.35);
+    }
+
+    .theme-toggle {
+      background: transparent;
+      border: 1.5px solid var(--primary);
+      color: var(--primary);
+      border-radius: 50px;
+      padding: 0.4rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: var(--transition);
+    }
+
+    .theme-toggle:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    body.dark-mode .theme-toggle {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    body.dark-mode .theme-toggle:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* ---------- TRENDING UPDATES SECTION (Inspired by image) ---------- */
+    .trending-section {
+      background: #F9F9F9;
+      padding: 4rem 0;
+      border-radius: 0;
+    }
+
+    body.dark-mode .trending-section {
+      background: #0E0E0E;
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .section-title h2 {
+      font-weight: 800;
+      color: #2C3E50;
+    }
+
+    body.dark-mode .section-title h2 {
+      color: #EDEDED;
+    }
+
+    /* Update Card – styled like the image */
+    .update-card {
+      border: none;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    body.dark-mode .update-card {
+      background: #1E1E1E;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .update-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+    }
+
+    body.dark-mode .update-card:hover {
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Colored header bar (like the image) */
+    .update-card .card-header-custom {
+      padding: 0.7rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-radius: 12px 12px 0 0;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .update-card .card-header-custom .action-link {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 0.25rem 0.8rem;
+      border-radius: 50px;
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    .update-card .card-header-custom .action-link:hover {
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    /* Colored headers matching the image */
+    .header-rrb { background: #0B3B60; color: #fff; }          /* Dark Blue */
+    .header-result { background: #E67E22; color: #fff; }       /* Orange */
+    .header-call { background: #1A5276; color: #fff; }         /* Blue */
+    .header-gsssb { background: #1F3A5F; color: #fff; }        /* Navy */
+    .header-ojas { background: #6C7A1E; color: #fff; }         /* Olive */
+    .header-pink { background: #B03A5B; color: #fff; }         /* Pink */
+    .header-red { background: #C0392B; color: #fff; }          /* Red */
+    .header-teal { background: #0E6655; color: #fff; }         /* Teal */
+    .header-light-blue { background: #2E86C1; color: #fff; }   /* Light Blue */
+    .header-purple { background: #4A235A; color: #fff; }       /* Purple */
+    .header-bmc { background: #7D6608; color: #fff; }          /* Olive brown */
+
+    .card-body-custom {
+      padding: 1rem 1.2rem;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .update-card .card-text {
+      font-size: 0.88rem;
+      color: #444;
+      line-height: 1.5;
+      margin-bottom: 0;
+    }
+
+    body.dark-mode .update-card .card-text {
+      color: #CCC;
+    }
+
+    .update-card .card-footer-custom {
+      display: flex;
+      justify-content: flex-end;
+      padding: 0.5rem 1.2rem 1rem;
+      background: transparent;
+      border: none;
+    }
+
+    .read-more-btn {
+      font-size: 0.8rem;
+      padding: 0.2rem 0.8rem;
+      border-radius: 50px;
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      background: transparent;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      cursor: pointer;
+    }
+
+    .read-more-btn:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Arrow icon in the circle (like the image) */
+    .circle-arrow {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #E8F0FE;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0B3B60;
+      font-size: 0.7rem;
+      margin-left: auto;
+      transition: var(--transition);
+    }
+
+    .circle-arrow i {
+      font-size: 0.7rem;
+    }
+
+    body.dark-mode .circle-arrow {
+      background: #2C3E50;
+      color: #EDEDED;
+    }
+
+    /* ---------- FOOTER ---------- */
+    .footer {
+      background: #F8F8F8;
+      padding: 3rem 0 2rem;
+      border-top: 1px solid #EAEAEA;
+    }
+
+    body.dark-mode .footer {
+      background: #0E0E0E;
+      border-color: #222;
+    }
+
+    .footer a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: var(--transition);
+    }
+
+    .footer a:hover {
+      color: var(--primary);
+    }
+
+    /* ---------- MISC ---------- */
+    .text-primary-custom { color: var(--primary) !important; }
+
+    /* Responsive adjustments */
+    @media (max-width: 767px) {
+      body { padding-top: 70px; }
+      .navbar-brand span { font-size: 1.1rem; }
+      .trending-section { padding: 2.5rem 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== HEADER / NAVBAR ==================== -->
+  <nav class="navbar navbar-expand-lg navbar-custom fixed-top" id="mainNav">
+    <div class="container">
+      <!-- Logo / Brand -->
+      <a class="navbar-brand d-flex align-items-center" href="#">
+        <img src="assets/images/patel-computer-logo.png" alt="Patel Computer Logo"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+        <span style="display:none; width:38px; height:38px; background:var(--primary); border-radius:12px; align-items:center; justify-content:center; color:#fff; font-weight:700; margin-right:8px;">PC</span>
+        <span>Patel Computer</span>
+      </a>
+
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <i class="fas fa-bars" style="color: var(--primary); font-size: 1.4rem;"></i>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link active" href="#home">Home</a></li>
+          <!-- <li class="nav-item"><a class="nav-link" href="#jobs">Browse Jobs</a></li> -->
+          <li class="nav-item"><a class="nav-link" href="#categories">Categories</a></li>
+          <!-- <li class="nav-item"><a class="nav-link" href="#tips">Career Tips</a></li> -->
+          <li class="nav-item"><a class="nav-link" href="#about">About Us</a></li>
+          <!-- <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li> -->
+        </ul>
+        <div class="d-flex align-items-center gap-2 gap-lg-3">
+          <button class="theme-toggle" id="themeToggle">
+            <i class="fas fa-moon" id="themeIcon"></i>
+          </button>
+          <a href="#jobs" class="btn btn-orange d-none d-lg-inline-block">Browse Jobs</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ==================== MAIN CONTENT (Trending Updates) ==================== -->
+  <section class="trending-section" id="home">
+    <div class="container">
+      <div class="section-title">
+        <h2><span class="text-primary-custom">Trending</span> Updates</h2>
+        <p class="text-muted">Latest job notifications, results, and call letters</p>
+      </div>
+
+      <div class="row g-4">
+        <!-- Card 1: RRB Jobs -->
+        <div class="col-lg-4 col-md-6">
+          <div class="update-card">
+            <div class="card-header-custom header-rrb">
+              <span>Data Entry</span>
+              <a href="#" class="action-link">APPLY</a>
+            </div>
+            <div class="card-body-custom">
+              <p class="card-text">Railway Recruitment Board (RRB) Station Master Recruitment 2026 (CEN 08/2026)</p>
+            </div>
+            <div class="card-footer-custom">
+              <button class="read-more-btn" data-target="more1">
+                Read More <i class="fas fa-chevron-down" style="font-size: 0.6rem;"></i>
+              </button>
+            </div>
+            <div class="extra-content d-none px-3 pb-3" id="more1">
+              <p class="text-muted small mb-0">Eligibility: 12th Pass / Graduate. Age: 18-30. Last date: 15 Sept 2026.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Result -->
+        <div class="col-lg-4 col-md-6">
+          <div class="update-card">
+            <div class="card-header-custom header-result">
+              <span>Result</span>
+              <a href="#" class="action-link">DOWNLOAD</a>
+            </div>
+            <div class="card-body-custom">
+              <p class="card-text">Bhavnagar Municipal Corporation (BMC) Fire Cadre Written Exam Results Declared</p>
+            </div>
+            <div class="card-footer-custom">
+              <button class="read-more-btn" data-target="more2">
+                Read More <i class="fas fa-chevron-down" style="font-size: 0.6rem;"></i>
+              </button>
+            </div>
+            <div class="extra-content d-none px-3 pb-3" id="more2">
+              <p class="text-muted small mb-0">Check your result on the official BMC website. Cut-off marks and merit list available.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Call Letter -->
+        <div class="col-lg-4 col-md-6">
+          <div class="update-card">
+            <div class="card-header-custom header-call">
+              <span>Call Letter</span>
+              <a href="#" class="action-link">DOWNLOAD</a>
+            </div>
+            <div class="card-body-custom">
+              <p class="card-text">BMC Executive Engineer and MPHW Call Letter, Syllabus Released 2026</p>
+            </div>
+            <div class="card-footer-custom">
+              <button class="read-more-btn" data-target="more3">
+                Read More <i class="fas fa-chevron-down" style="font-size: 0.6rem;"></i>
+              </button>
+            </div>
+            <div class="extra-content d-none px-3 pb-3" id="more3">
+              <p class="text-muted small mb-0">Download call letter from the official portal. Exam date: 28 Sept 2026.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4: GSSSB -->
+        <div class="col-lg-4 col-md-6">
+          <div class="update-card">
+            <div class="card-header-custom header-gsssb">
+              <span>GSSSB</span>
+              <a href="#" class="action-link">APPLY</a>
+            </div>
+            <div class="card-body-custom">
+              <p class="card-text">GSSSB Operation Theatre Assistant Recruitment 2026: Apply for 16 Class-3 Posts</p>
+            </div>
+            <div class="card-footer-custom">
+              <button class="read-more-btn" data-target="more4">
+                Read More <i class="fas fa-chevron-down" style="font-size: 0.6rem;"></i>
+              </button>
+            </div>
+            <div class="extra-content d-none px-3 pb-3" id="more4">
+              <p class="text-muted small mb-0">Qualification: Diploma in OT Technology. Age: 18-38. Apply before 30 Sept 2026.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 5: Ojas Jobs -->
+        <div class="col-lg-4 col-md-6">
+          <div class="update-card">
+            <div class="card-header-custom header-ojas">
+              <span>Ojas Jobs</span>
+              <a href="#" class="action-link">APPLY</a>
+            </div>
+            <div class="card-body-custom">
+              <p class="card-text">GSSSB Assistant Engineer (Mechanical) Class-3 Recruitment 2026-27 (Special Drive)</p>
+            </div>
+            <div class="card-footer-custom">
+              <button class="read-more-btn" data-target="more5">
+                Read More <i class="fas fa-chevron-down" style="font-size: 0.6rem;"></i>
+              </button>
+            </div>
+            <div class="extra-content d-none px-3 pb-3" id="more5">
+              <p class="text-muted small mb-0">B.E./B.Tech in Mechanical. Salary: ₹38,000 - ₹45,000. Last date: 12 Oct 2026.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 6: Ojas Jobs (Pink) -->
+        <div class="col-lg-4 col-md-6">
+          <div class="update-card">
+            <div class="card-header-custom header-pink">
+              <span>Ojas Jobs</span>
+              <a href="#" class="action-link">APPLY</a>
+            </div>
+            <div class="card-body-custom">
+              <p class="card-text">GSSSB Assistant Engineer (Mechanical) Recruitment 2026-27</p>
+            </div>
+            <div class="card-footer-custom">
+              <button class="read-more-btn" data-target="more6">
+                Read More <i class="fas fa-chevron-down" style="font-size: 0.6rem;"></i>
+              </button>
+            </div>
+            <div class="extra-content d-none px-3 pb-3" id="more6">
+              <p class="text-muted small mb-0">Apply online via OJAS portal. For detailed eligibility, visit the official notification.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 7: Call Letters (Red) -->
+        <div class="col-lg-4 col-md-6">
+          <div class="update-card">
+            <div class="card-header-custom header-red">
+              <span>Call Letters</span>
+              <a href="#" class="action-link">DOWNLOAD</a>
+            </div>
+            <div class="card-body-custom">
+              <p class="card-text">GSEB HTAT 2026 Exam Date & Call Letter Download Notice for Head Teacher Promotion</p>
+            </div>
+            <div class="card-footer-custom">
+              <button class="read-more-btn" data-target="more7">
+                Read More <i class="fas fa-chevron-down" style="font-size: 0.6rem;"></i>
+              </button>
+            </div>
+            <div class="extra-content d-none px-3 pb-3" id="more7">
+              <p class="text-muted small mb-0">Download call letter from GSEB website. Exam date: 18 Oct 2026.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 8: New Jobs (Teal) -->
+        <div class="col-lg-4 col-md-6">
+          <div class="update-card">
+            <div class="card-header-custom header-teal">
+              <span>New Jobs</span>
+              <a href="#" class="action-link">APPLY</a>
+            </div>
+            <div class="card-body-custom">
+              <p class="card-text">Surat Municipal Corporation (SMC) Recruitment 2026: Apply Online for Various Posts</p>
+            </div>
+            <div class="card-footer-custom">
+              <button class="read-more-btn" data-target="more8">
+                Read More <i class="fas fa-chevron-down" style="font-size: 0.6rem;"></i>
+              </button>
+            </div>
+            <div class="extra-content d-none px-3 pb-3" id="more8">
+              <p class="text-muted small mb-0">Posts: Clerk, Engineer, Health Officer. Last date: 25 Oct 2026.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 9: GSSSB (Light Blue) -->
+        <div class="col-lg-4 col-md-6">
+          <div class="update-card">
+            <div class="card-header-custom header-light-blue">
+              <span>GSSSB</span>
+              <a href="#" class="action-link">APPLY</a>
+            </div>
+            <div class="card-body-custom">
+              <p class="card-text">GSSSB Staff Nurse Class-3 Recruitment 2026 for Dhyang Candidates</p>
+            </div>
+            <div class="card-footer-custom">
+              <button class="read-more-btn" data-target="more9">
+                Read More <i class="fas fa-chevron-down" style="font-size: 0.6rem;"></i>
+              </button>
+            </div>
+            <div class="extra-content d-none px-3 pb-3" id="more9">
+              <p class="text-muted small mb-0">B.Sc Nursing / GNM. Salary: ₹35,000 - ₹40,000. Apply by 30 Oct 2026.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 10: GSSSB (Purple) -->
+        <div class="col-lg-4 col-md-6">
+          <div class="update-card">
+            <div class="card-header-custom header-purple">
+              <span>GSSSB</span>
+              <a href="#" class="action-link">APPLY</a>
+            </div>
+            <div class="card-body-custom">
+              <p class="card-text">GSSSB Work Assistant Recruitment 2026: Apply Online for 1663 Posts</p>
+            </div>
+            <div class="card-footer-custom">
+              <button class="read-more-btn" data-target="more10">
+                Read More <i class="fas fa-chevron-down" style="font-size: 0.6rem;"></i>
+              </button>
+            </div>
+            <div class="extra-content d-none px-3 pb-3" id="more10">
+              <p class="text-muted small mb-0">10th/12th Pass. Age: 18-33. Apply online before 5 Nov 2026.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 11: IOCL (Pink/Magenta) -->
+        <div class="col-lg-4 col-md-6">
+          <div class="update-card">
+            <div class="card-header-custom header-pink">
+              <span>IOCL >></span>
+              <a href="#" class="action-link">APPLY</a>
+            </div>
+            <div class="card-body-custom">
+              <p class="card-text">Indian Oil Corporation Ltd (IOCL) Apprenticeship Recruitment 2026-27</p>
+            </div>
+            <div class="card-footer-custom">
+              <button class="read-more-btn" data-target="more11">
+                Read More <i class="fas fa-chevron-down" style="font-size: 0.6rem;"></i>
+              </button>
+            </div>
+            <div class="extra-content d-none px-3 pb-3" id="more11">
+              <p class="text-muted small mb-0">Stipend: ₹15,000/month. Duration: 1 year. Apply by 20 Oct 2026.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 12: BMC (Olive) -->
+        <div class="col-lg-4 col-md-6">
+          <div class="update-card">
+            <div class="card-header-custom header-bmc">
+              <span>BMC</span>
+              <a href="#" class="action-link">APPLY</a>
+            </div>
+            <div class="card-body-custom">
+              <p class="card-text">Bhavnagar Municipal Palika (BMC) Garden Superintendent Recruitment 2026</p>
+            </div>
+            <div class="card-footer-custom">
+              <button class="read-more-btn" data-target="more12">
+                Read More <i class="fas fa-chevron-down" style="font-size: 0.6rem;"></i>
+              </button>
+            </div>
+            <div class="extra-content d-none px-3 pb-3" id="more12">
+              <p class="text-muted small mb-0">B.Sc Agriculture / Horticulture. Salary: ₹30,000 - ₹35,000.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="footer" id="contact">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="d-flex align-items-center mb-2">
+            <img src="assets/images/patel-computer-logo.png" alt="logo" style="height: 32px; margin-right: 8px;"
+                 onerror="this.style.display='none';" />
+            <span class="fw-bold fs-5">Patel Computer</span>
+          </div>
+          <p class="text-muted small">Empowering students and freshers to find their dream careers.</p>
+          <p class="text-muted small"><i class="fas fa-map-pin me-2"></i> Ahmedabad, Gujarat</p>
+          <p class="text-muted small"><i class="fas fa-envelope me-2"></i> jobs@patelcomputer.com</p>
+        </div>
+        <div class="col-md-2">
+          <h6 class="fw-bold mb-3">Quick Links</h6>
+          <ul class="list-unstyled small">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#jobs">Browse Jobs</a></li>
+            <li><a href="#categories">Categories</a></li>
+          </ul>
+        </div>
+        <div class="col-md-2">
+          <h6 class="fw-bold mb-3">Resources</h6>
+          <ul class="list-unstyled small">
+            <li><a href="#tips">Career Tips</a></li>
+            <li><a href="#about">About Us</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </div>
+        <div class="col-md-4">
+          <h6 class="fw-bold mb-3">Stay Updated</h6>
+          <p class="text-muted small">Subscribe to get the latest job alerts directly in your inbox.</p>
+          <div class="input-group">
+            <input type="email" class="form-control form-control-sm rounded-start-pill" placeholder="Your email" />
+            <button class="btn btn-orange btn-sm rounded-end-pill px-3" type="button">
+              <i class="fas fa-paper-plane"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+      <hr class="mt-4" />
+      <div class="d-flex flex-wrap justify-content-between align-items-center">
+        <p class="text-muted small mb-0">&copy; 2026 Patel Computer. All rights reserved.</p>
+        <div class="d-flex gap-3">
+          <a href="#" class="text-muted"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" class="text-muted"><i class="fab fa-twitter"></i></a>
+          <a href="#" class="text-muted"><i class="fab fa-linkedin-in"></i></a>
+          <a href="#" class="text-muted"><i class="fab fa-instagram"></i></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== SCRIPTS ==================== -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    $(document).ready(function () {
+      // ---------- 1. NAVBAR SCROLL EFFECT ----------
+      function handleNavbarScroll() {
+        if ($(window).scrollTop() > 20) {
+          $('#mainNav').addClass('scrolled');
+        } else {
+          $('#mainNav').removeClass('scrolled');
+        }
+      }
+      // Initial check and on scroll
+      handleNavbarScroll();
+      $(window).on('scroll', handleNavbarScroll);
+
+      // ---------- 2. THEME TOGGLE (Light / Dark) ----------
+      const themeToggle = $('#themeToggle');
+      const themeIcon = $('#themeIcon');
+
+      // Check localStorage for saved theme
+      if (localStorage.getItem('theme') === 'dark') {
+        $('body').addClass('dark-mode');
+        themeIcon.removeClass('fa-moon').addClass('fa-sun');
+      }
+
+      themeToggle.on('click', function () {
+        $('body').toggleClass('dark-mode');
+        if ($('body').hasClass('dark-mode')) {
+          themeIcon.removeClass('fa-moon').addClass('fa-sun');
+          localStorage.setItem('theme', 'dark');
+        } else {
+          themeIcon.removeClass('fa-sun').addClass('fa-moon');
+          localStorage.setItem('theme', 'light');
+        }
+      });
+
+      // ---------- 3. READ MORE TOGGLE ----------
+      $('.read-more-btn').on('click', function () {
+        const targetId = $(this).data('target');
+        const $target = $('#' + targetId);
+        const $icon = $(this).find('i');
+
+        if ($target.hasClass('d-none')) {
+          $target.removeClass('d-none');
+          $icon.removeClass('fa-chevron-down').addClass('fa-chevron-up');
+          $(this).html('Read Less <i class="fas fa-chevron-up" style="font-size: 0.6rem;"></i>');
+        } else {
+          $target.addClass('d-none');
+          $icon.removeClass('fa-chevron-up').addClass('fa-chevron-down');
+          $(this).html('Read More <i class="fas fa-chevron-down" style="font-size: 0.6rem;"></i>');
+        }
+      });
+
+      // ---------- 4. SMOOTH SCROLL FOR NAV LINKS ----------
+      $('a.nav-link[href^="#"], a[href^="#"]').on('click', function (e) {
+        const target = $(this.hash);
+        if (target.length) {
+          e.preventDefault();
+          $('html, body').animate(
+            {
+              scrollTop: target.offset().top - 70, // offset for fixed navbar
+            },
+            500
+          );
+          // Close mobile navbar after clicking a link
+          $('.navbar-collapse').collapse('hide');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
