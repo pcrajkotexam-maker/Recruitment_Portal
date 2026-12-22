@@ -1,5 +1,7 @@
 import 'dotenv/config';
 import crypto from 'node:crypto';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
@@ -16,7 +18,11 @@ const TOKEN_LIFETIME = 8 * 60 * 60 * 1000;
 const allowedOrigins = (process.env.FRONTEND_ORIGIN ||
   'http://localhost:5173,http://localhost:5174,http://127.0.0.1:5173,http://127.0.0.1:5174')
   .split(',')
-  .map((origin) => origin.trim());
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+if (process.env.VERCEL_URL) {
+  allowedOrigins.push(`https://${process.env.VERCEL_URL}`);
+}
 const cookieSameSite = process.env.COOKIE_SAME_SITE || 'strict';
 const allowedColors = new Set([
   'header-rrb',
@@ -257,22 +263,39 @@ app.use((error, request, response, next) => {
   return response.status(500).json({ message: 'The server could not complete the request.' });
 });
 
-async function start() {
-  await mongoose.connect(process.env.MONGODB_URI);
-  if (await JobUpdate.countDocuments() === 0) {
-    const now = Date.now();
-    await JobUpdate.insertMany(defaultJobUpdates.map((update, index) => ({
-      ...update,
-      publishedAt: new Date(now - index),
-    })));
-    console.log(`Seeded ${defaultJobUpdates.length} sample job updates.`);
+let initializationPromise;
+
+export async function initializeDatabase() {
+  if (!initializationPromise) {
+    initializationPromise = (async () => {
+      await mongoose.connect(process.env.MONGODB_URI);
+      if (await JobUpdate.countDocuments() === 0) {
+        const now = Date.now();
+        await JobUpdate.insertMany(defaultJobUpdates.map((update, index) => ({
+          ...update,
+          publishedAt: new Date(now - index),
+        })));
+        console.log(`Seeded ${defaultJobUpdates.length} sample job updates.`);
+      }
+    })();
   }
-  app.listen(PORT, () => {
-    console.log(`Job updates API listening on http://localhost:${PORT}`);
-  });
+  return initializationPromise;
 }
 
-start().catch((error) => {
-  console.error('Unable to start the API:', error);
-  process.exitCode = 1;
-});
+export { app };
+
+const isDirectRun = process.argv[1] &&
+  path.resolve(fileURLToPath(import.meta.url)) === path.resolve(process.argv[1]);
+
+if (isDirectRun) {
+  initializeDatabase()
+    .then(() => {
+      app.listen(PORT, () => {
+        console.log(`Job updates API listening on http://localhost:${PORT}`);
+      });
+    })
+    .catch((error) => {
+      console.error('Unable to start the API:', error);
+      process.exitCode = 1;
+    });
+}

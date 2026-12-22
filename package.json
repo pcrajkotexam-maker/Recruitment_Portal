@@ -1,0 +1,11 @@
+{
+  "name": "recruitment-portal",
+  "private": true,
+  "workspaces": [
+    "Backend",
+    "Frontend"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=Frontend"
+  }
+}
