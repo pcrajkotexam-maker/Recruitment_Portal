@@ -1,4 +1,4 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL ?? '';
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '');
 
 export async function request(path, options = {}) {
   let response;
@@ -13,7 +13,7 @@ export async function request(path, options = {}) {
     });
   } catch {
     throw new Error(
-      'Cannot reach the backend API. Start the Express server and check its MongoDB connection.'
+      'Cannot reach the backend API. Check the backend service and MongoDB connection.'
     );
   }
 
@@ -21,7 +21,7 @@ export async function request(path, options = {}) {
 
   if (response.status === 502) {
     throw new Error(
-      'Backend unavailable (502). Start the Express server and check its MongoDB connection.'
+      'Backend unavailable (502). Check the backend service and MongoDB connection.'
     );
   }
 
