@@ -2,3 +2,4 @@ node_modules/
 Frontend/dist/
 Backend/.env
 .env
+.vercel
